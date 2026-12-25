@@ -200,9 +200,33 @@
     window.scrollTo(0, menuScrollY);
   };
 
+  const headerOffset = () => Math.round(header?.getBoundingClientRect().height || 78);
+
+  const scrollToHash = (hash, instant = false) => {
+    const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+    const behavior = instant || reduceMotion ? 'auto' : 'smooth';
+    if (!id || id === 'top') {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerOffset());
+    window.scrollTo({ top, behavior });
+  };
+
   menuBtn?.addEventListener('click', () => setMenu(!nav?.classList.contains('is-open')));
   backdrop.addEventListener('click', () => setMenu(false));
-  nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    if (!hash || hash === '#') return;
+    event.preventDefault();
+    if (nav?.classList.contains('is-open')) setMenu(false);
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    scrollToHash(hash);
+  });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') setMenu(false);
   });
@@ -235,7 +259,7 @@
     if (!ready) {
       showToast('ملف التطبيق سيُرفع قريباً. تواصل معنا عبر واتساب لحينها.');
       if (button) button.removeAttribute('aria-disabled');
-      document.getElementById('download')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      scrollToHash('#download');
       return;
     }
     const a = document.createElement('a');
@@ -611,7 +635,13 @@
     if (location.hash === '#privacy' || location.hash === '#terms') legal.open = true;
   };
   openLegal();
-  window.addEventListener('hashchange', openLegal);
+  window.addEventListener('hashchange', () => {
+    openLegal();
+    scrollToHash(location.hash);
+  });
+  if (location.hash) {
+    requestAnimationFrame(() => scrollToHash(location.hash, true));
+  }
 
   const shotsTrack = document.getElementById('shots-track');
   if (shotsTrack) {

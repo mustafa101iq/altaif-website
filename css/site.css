@@ -15,6 +15,7 @@
   --shadow-lg: 0 28px 70px rgb(5 16 40 / .22);
   --radius: 24px;
   --header: 78px;
+  --scroll-offset: var(--header);
   --font: 'Tajawal', 'Noto Sans Arabic', Tahoma, sans-serif;
 }
 
@@ -24,7 +25,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 92px;
+  scroll-padding-top: var(--scroll-offset);
   overflow-x: clip;
 }
 
@@ -294,14 +295,13 @@ h1, h2, h3, p, figure { margin: 0; }
   margin-bottom: 12px;
 }
 
-.legal-section { padding-top: 12px; }
+.legal-section { padding-top: 28px; }
 
 .legal-block details {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: 8px 22px 18px;
-  scroll-margin-top: 92px;
 }
 
 .legal-block summary {
@@ -377,7 +377,7 @@ h1, h2, h3, p, figure { margin: 0; }
 
 .trust-item span { color: var(--muted); font-size: 14px; }
 
-.section { padding: 92px 0; scroll-margin-top: 92px; }
+.section { padding: 56px 0 72px; }
 .section-alt { background: #fff; }
 
 .section-head {
@@ -385,7 +385,7 @@ h1, h2, h3, p, figure { margin: 0; }
   justify-content: space-between;
   align-items: end;
   gap: 20px;
-  margin-bottom: 34px;
+  margin-bottom: 28px;
 }
 
 .section-head h2 {
@@ -1595,6 +1595,7 @@ body.menu-open {
     min-height: calc(var(--header) + env(safe-area-inset-top));
     padding-top: env(safe-area-inset-top);
   }
+  :root { --scroll-offset: calc(var(--header) + env(safe-area-inset-top)); }
   body { padding-top: calc(var(--header) + env(safe-area-inset-top)); }
   .header-inner { min-height: var(--header); gap: 10px; }
   .brand { font-size: 20px; }
@@ -1712,13 +1713,13 @@ body.menu-open {
   .trust-item strong { font-size: 17px; }
   .trust-item span { font-size: 13px; }
   .marquee { display: none; }
-  .section { padding: 52px 0; }
+  .section { padding: 28px 0 48px; }
   .page-hero { padding: 36px 0 32px; }
   .page-hero h1 { font-size: 30px; }
-  .preview-section { padding-top: 36px; }
+  .preview-section { padding-top: 28px; }
   .preview-section .lead { display: none; }
   .preview-section .section-head {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     align-items: center;
     text-align: center;
   }
