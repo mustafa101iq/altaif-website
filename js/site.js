@@ -17,9 +17,7 @@
     if (count >= 3 && count <= 10) return `${count} أيام`;
     return `${count} يوماً`;
   };
-  const plansEndpoint = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
-    ? 'https://api.altaif.app/api/v1/public/plans'
-    : '/api/v1/public/plans';
+  const plansEndpoint = '/api/v1/public/plans';
   const wa = `https://wa.me/${cfg.contact.whatsapp}?text=${encodeURIComponent(cfg.contact.whatsappMessage)}`;
   const downloadIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';
   const menuIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -166,16 +164,6 @@
         <span>الأسعار المعروضة مؤقتة وقابلة للتعديل</span>
       </div>`;
   }
-
-  const dock = document.createElement('div');
-  dock.className = 'download-dock';
-  dock.innerHTML = `
-    <div>
-      <strong>جاهز تجرّب الطيف؟</strong>
-      <span>تحميل مباشر لأندرويد · تجربة <span class="js-trial-label">${daysLabel(cfg.trialDays)}</span></span>
-    </div>
-    <button class="btn btn-primary btn-pulse js-download" type="button">${downloadIcon}حمّل الآن</button>`;
-  document.body.appendChild(dock);
 
   const lightbox = document.createElement('div');
   lightbox.className = 'lightbox';
@@ -337,59 +325,68 @@
     if (el.tagName === 'A') el.href = wa;
   });
 
-  const fallbackPlans = () => cfg.plans.map((plan) => ({
-    name: plan.name,
-    blurb: plan.blurb,
-    monthly: plan.monthly,
-    original: null,
-    discountNote: '',
-    subscribers: plan.subscribers,
-    towers: plan.towers,
-    staff: plan.staff,
-    featured: Boolean(plan.featured)
-  }));
-
   const mapApiPlans = (plans) => plans.map((plan, index) => ({
     name: plan.name,
     blurb: plan.description || 'كل الميزات مشمولة ضمن حدود الباقة.',
     monthly: plan.monthly_price,
     original: plan.original_monthly_price,
+    discountPercent: plan.discount_percent,
     discountNote: plan.discount_note || '',
     subscribers: plan.subscriber_limit,
     towers: plan.tower_limit,
     staff: plan.staff_limit,
-    featured: plans.length >= 3 ? index === 1 : false
+    featured: plans.length >= 3 && index === 1
   }));
 
   const renderPlans = (plans) => {
     const plansRoot = document.getElementById('plans');
     if (!plansRoot) return;
-    plansRoot.innerHTML = plans.map((plan) => `
-      <article class="plan ${plan.featured ? 'is-featured' : ''}">
-        ${plan.featured ? '<span class="badge">الأكثر اختياراً</span>' : ''}
-        <h3>${escapeHtml(plan.name)}</h3>
-        <p>${escapeHtml(plan.blurb)}</p>
-        <div class="price">
-          <strong>${money(plan.monthly)}</strong>
-          <span>شهرياً</span>
-          ${plan.original ? `<s>${money(plan.original)}</s>` : ''}
+    plansRoot.dataset.count = String(plans.length);
+    plansRoot.innerHTML = plans.map((plan) => {
+      const save = Number(plan.discountPercent) > 0 ? Number(plan.discountPercent) : (
+        plan.original && plan.original > plan.monthly
+          ? Math.round((1 - plan.monthly / plan.original) * 100)
+          : 0
+      );
+      return `
+      <article class="plan ${plan.featured || plans.length === 1 ? 'is-featured' : ''}">
+        <div class="plan-main">
+          <div class="plan-heading">
+            ${plan.featured ? '<span class="badge">الأكثر اختياراً</span>' : (plans.length === 1 ? '<span class="badge">الباقة الحالية</span>' : '')}
+            <h3>${escapeHtml(plan.name)}</h3>
+            <p>${escapeHtml(plan.blurb)}</p>
+          </div>
+          <div class="plan-limits">
+            <div><b>${plan.subscribers}</b><span>مشترك</span></div>
+            <div><b>${plan.towers}</b><span>${plan.towers === 1 ? 'برج' : 'أبراج'}</span></div>
+            <div><b>${plan.staff}</b><span>${plan.staff === 1 ? 'موظف' : 'موظفين'}</span></div>
+          </div>
+          <ul class="plan-perks">
+            <li>كل الميزات مشمولة</li>
+            <li>تجربة ${daysLabel(cfg.trialDays)}</li>
+          </ul>
         </div>
-        ${plan.discountNote ? `<p class="plan-discount">${escapeHtml(plan.discountNote)}</p>` : ''}
-        <ul>
-          <li>حتى ${plan.subscribers} مشترك</li>
-          <li>حتى ${towersLabel(plan.towers)}</li>
-          <li>حتى ${staffLabel(plan.staff)}</li>
-          <li>كل الميزات مشمولة</li>
-          <li>تجربة ${daysLabel(cfg.trialDays)}</li>
-        </ul>
-        <a class="btn ${plan.featured ? 'btn-primary' : 'btn-dark'}" href="${wa}" target="_blank" rel="noopener">اطلب هذه الباقة</a>
-      </article>`).join('');
+        <div class="plan-side">
+          <div class="price">
+            ${save ? `<em>خصم ${save}%</em>` : ''}
+            <strong>${money(plan.monthly)}</strong>
+            <span>شهرياً</span>
+            ${plan.original ? `<s>${money(plan.original)}</s>` : ''}
+          </div>
+          ${plan.discountNote ? `<p class="plan-discount">${escapeHtml(plan.discountNote)}</p>` : ''}
+          <a class="btn ${plan.featured || plans.length === 1 ? 'btn-primary' : 'btn-dark'}" href="${wa}" target="_blank" rel="noopener">اطلب هذه الباقة</a>
+        </div>
+      </article>`;
+    }).join('');
   };
 
   const renderCompare = (plans) => {
     const compare = document.getElementById('compare-body');
     const compareHead = document.getElementById('compare-head');
+    const compareBlock = document.getElementById('compare-block');
     if (!compare || !compareHead) return;
+    if (compareBlock) compareBlock.hidden = plans.length < 2;
+    if (plans.length < 2) return;
     compareHead.innerHTML = `<th>البند</th>${plans.map((plan) => `<th>${escapeHtml(plan.name)}</th>`).join('')}`;
     const rows = [
       ['المشتركون', ...plans.map((plan) => plan.subscribers)],
@@ -426,11 +423,15 @@
       renderPlans(plans);
       renderCompare(plans);
     } catch {
-      const plans = fallbackPlans();
-      renderPlans(plans);
-      renderCompare(plans);
+      const plansRoot = document.getElementById('plans');
+      const compareBlock = document.getElementById('compare-block');
+      if (plansRoot) {
+        plansRoot.dataset.count = '0';
+        plansRoot.innerHTML = '<p class="note">تعذر تحميل الباقات من المنصة الآن. حدّث الصفحة أو راسل الدعم.</p>';
+      }
+      if (compareBlock) compareBlock.hidden = true;
       const note = document.getElementById('pricing-note');
-      if (note) note.textContent = 'تعذر تحديث الأسعار من المنصة الآن. المعروض نسخة احتياطية إلى حين عودة الاتصال.';
+      if (note) note.textContent = 'الأسعار المعروضة تأتي مباشرة من باقات المنصة.';
     }
   };
 
@@ -473,29 +474,8 @@
     });
   }
 
-  const mobileCta = document.querySelector('.mobile-cta');
   const onScroll = () => {
     header?.classList.toggle('is-scrolled', window.scrollY > 12);
-    const preview = document.getElementById('features');
-    const dockAfter = preview ? preview.offsetTop + preview.offsetHeight - 80 : 420;
-    const showDock = window.scrollY > dockAfter && window.innerWidth > 680;
-    dock.classList.toggle('is-on', showDock);
-    document.body.classList.toggle('has-dock', showDock);
-    const hero = document.querySelector('.hero, .page-hero');
-    const blockingCta = [...document.querySelectorAll('.js-download')].some((btn) => {
-      if (btn.closest('.mobile-cta, .site-header, .download-dock')) return false;
-      const box = btn.getBoundingClientRect();
-      return box.bottom > 96 && box.top < window.innerHeight - 28;
-    });
-    const coversLower = (el) => {
-      if (!el) return false;
-      const box = el.getBoundingClientRect();
-      return box.top < window.innerHeight - 72 && box.bottom > window.innerHeight * 0.42;
-    };
-    const browsingShots = [...document.querySelectorAll('.feature-story-shot')].some((shot) => coversLower(shot));
-    const showMobileCta = window.innerWidth <= 680 && !blockingCta && !browsingShots && window.scrollY > Math.max(180, (hero?.offsetHeight || 320) - 120);
-    mobileCta?.classList.toggle('is-on', showMobileCta);
-    document.body.classList.toggle('has-mobile-cta', showMobileCta);
     const current = [...links].reverse().find(([id]) => {
       const section = document.getElementById(id);
       return section && section.getBoundingClientRect().top < 220;
