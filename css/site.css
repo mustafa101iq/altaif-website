@@ -1303,7 +1303,11 @@ h1, h2, h3, p, figure { margin: 0; }
     font-size: 14px;
     border-radius: 14px;
   }
-  .menu-btn { display: grid; place-items: center; }
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    order: -1;
+  }
 
   .nav.is-open {
     display: flex;

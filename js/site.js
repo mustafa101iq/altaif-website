@@ -104,8 +104,8 @@
   if (header) {
     header.innerHTML = `
       <div class="wrap header-inner">
-        <a class="brand" href="#top"><img src="assets/favicon.svg" alt=""><span>${cfg.name}</span></a>
         <button class="menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false">${menuIcon}</button>
+        <a class="brand" href="#top"><img src="assets/favicon.svg" alt=""><span>${cfg.name}</span></a>
         <nav class="nav" aria-label="التنقل الرئيسي">
           ${links.map(([, href, label]) => `<a href="${href}">${label}</a>`).join('')}
         </nav>
