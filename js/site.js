@@ -11,6 +11,12 @@
   }[ch]));
   const towersLabel = (count) => count === 1 ? 'برج واحد' : count === 2 ? 'برجين' : `${count} أبراج`;
   const staffLabel = (count) => count === 1 ? 'موظف واحد' : count === 2 ? 'موظفين' : `${count} موظفين`;
+  const daysLabel = (count) => {
+    if (count === 1) return 'يوم واحد';
+    if (count === 2) return 'يومان';
+    if (count >= 3 && count <= 10) return `${count} أيام`;
+    return `${count} يوماً`;
+  };
   const plansEndpoint = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
     ? 'https://api.altaif.app/api/v1/public/plans'
     : '/api/v1/public/plans';
@@ -166,7 +172,7 @@
   dock.innerHTML = `
     <div>
       <strong>جاهز تجرّب الطيف؟</strong>
-      <span>تحميل مباشر لأندرويد · تجربة ${cfg.trialDays} يوماً</span>
+      <span>تحميل مباشر لأندرويد · تجربة <span class="js-trial-label">${daysLabel(cfg.trialDays)}</span></span>
     </div>
     <button class="btn btn-primary btn-pulse js-download" type="button">${downloadIcon}حمّل الآن</button>`;
   document.body.appendChild(dock);
@@ -296,6 +302,10 @@
     el.textContent = String(cfg.trialDays);
   });
 
+  document.querySelectorAll('.js-trial-label').forEach((el) => {
+    el.textContent = daysLabel(cfg.trialDays);
+  });
+
   document.querySelectorAll('.js-phone').forEach((el) => {
     el.textContent = cfg.contact.phone;
     if (el.tagName === 'A') el.href = `tel:${cfg.contact.phone}`;
@@ -370,7 +380,7 @@
           <li>حتى ${towersLabel(plan.towers)}</li>
           <li>حتى ${staffLabel(plan.staff)}</li>
           <li>كل الميزات مشمولة</li>
-          <li>تجربة ${cfg.trialDays} يوماً</li>
+          <li>تجربة ${daysLabel(cfg.trialDays)}</li>
         </ul>
         <a class="btn ${plan.featured ? 'btn-primary' : 'btn-dark'}" href="${wa}" target="_blank" rel="noopener">اطلب هذه الباقة</a>
       </article>`).join('');
@@ -387,7 +397,7 @@
       ['الموظفون', ...plans.map((plan) => plan.staff)],
       ['السعر الشهري', ...plans.map((plan) => money(plan.monthly))],
       ['كل الميزات', ...plans.map(() => '✓')],
-      ['التجربة المجانية', ...plans.map(() => `${cfg.trialDays} يوماً`)]
+      ['التجربة المجانية', ...plans.map(() => daysLabel(cfg.trialDays))]
     ];
     compare.innerHTML = rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('');
   };
@@ -397,6 +407,9 @@
     cfg.trialDays = days;
     document.querySelectorAll('.js-trial').forEach((el) => {
       el.textContent = String(days);
+    });
+    document.querySelectorAll('.js-trial-label').forEach((el) => {
+      el.textContent = daysLabel(days);
     });
   };
 

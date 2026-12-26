@@ -605,15 +605,23 @@ h1, h2, h3, p, figure { margin: 0; }
 
 .price {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px 8px;
   margin: 18px 0 8px;
 }
 
-.price strong { font-size: 38px; letter-spacing: -.03em; }
+.price strong {
+  font-size: 38px;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
 .price span { color: var(--muted); }
 .price s {
+  flex-basis: 100%;
   color: var(--muted);
+  font-size: 15px;
   font-weight: 700;
 }
 .plan-discount {
