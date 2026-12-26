@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" />
-    <link rel="stylesheet" href="css/site.css?v=20261226f" />
+    <link rel="stylesheet" href="css/site.css?v=20261226k" />
     <title>الطيف | إدارة شبكتك من هاتفك</title>
   </head>
   <body data-page="home">
@@ -55,46 +55,16 @@
       </div>
     </section>
 
-    <section class="section preview-section" id="features">
+    <section class="section feature-section" id="features">
       <div class="wrap">
         <div class="section-head">
           <div>
             <p class="kicker">الميزات</p>
             <h2>كل مهمة في شاشتها</h2>
           </div>
-          <p class="lead">اختر الميزة، شاهد الشاشة الحقيقية، ثم حمّل التطبيق إذا ناسبت طريقة عملك.</p>
+          <p class="lead">كل ميزة مع شاشتها الحقيقية كما تظهر داخل التطبيق.</p>
         </div>
-        <div class="preview-shell">
-          <div class="preview-tabs" id="preview-tabs" role="tablist" aria-label="ميزات التطبيق"></div>
-          <p class="swipe-hint">اسحب لاختيار ميزة أخرى</p>
-          <div class="preview-progress" aria-hidden="true"><i id="preview-progress"></i></div>
-          <div class="preview-stage">
-            <div class="preview-copy">
-              <div class="preview-copy-top">
-                <p class="kicker" id="preview-kicker">الرئيسية</p>
-                <span class="preview-count" id="preview-count" dir="ltr">1 / 8</span>
-              </div>
-              <h3 id="preview-title">شبكتك بنظرة واحدة</h3>
-              <p id="preview-text">تابع المشتركين، مواعيد التجديد، والملخص المالي دون دفاتر وجداول.</p>
-              <ul id="preview-points">
-                <li>حالة المشتركين أمامك مباشرة</li>
-                <li>تنبيه الاشتراكات التي تنتهي قريباً</li>
-                <li>وارد اليوم والشهر والديون</li>
-              </ul>
-              <button class="btn btn-primary btn-xl js-download" type="button">حمّل وجرّب هذه الشاشة</button>
-            </div>
-            <div class="preview-visual">
-              <button class="preview-shot" id="preview-shot" type="button" aria-label="تكبير لقطة التطبيق">
-                <img id="preview-image" class="is-ready" src="assets/screens/01-dashboard.webp" alt="معاينة شاشة الطيف" />
-                <span class="shot-hint">اضغط للتكبير</span>
-              </button>
-              <div class="preview-nav">
-                <button class="preview-step" type="button" data-dir="-1" aria-label="الميزة السابقة">السابق</button>
-                <button class="preview-step" type="button" data-dir="1" aria-label="الميزة التالية">التالي</button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="feature-stack" id="feature-list"></div>
       </div>
     </section>
 
@@ -126,26 +96,18 @@
             <p class="kicker">الأسعار</p>
             <h2>باقة بحجم شبكتك</h2>
           </div>
-          <div class="period-switch" role="tablist" aria-label="مدة الاشتراك">
-            <button type="button" class="is-active" data-period="monthly">شهري</button>
-            <button type="button" data-period="quarterly">3 أشهر</button>
-            <button type="button" data-period="yearly">سنوي</button>
-          </div>
         </div>
         <p class="lead pricing-lead">كل الميزات في كل باقة. الفرق في عدد المشتركين والأبراج والموظفين.</p>
-        <div class="plan-grid" id="plans"></div>
-        <p class="note">الأسعار بالدينار العراقي ومؤقتة إلى حين اعتماد التسعير النهائي. التجربة المجانية <span class="js-trial">14</span> يوماً.</p>
+        <div class="plan-grid" id="plans"><p class="note">جارٍ تحميل الباقات...</p></div>
+        <p class="note" id="pricing-note">الأسعار بالدينار العراقي ومحدّثة من المنصة. التجربة المجانية <span class="js-trial">14</span> يوماً.</p>
         <div class="compare-block">
           <h3>مقارنة الباقات</h3>
           <p class="swipe-hint">اسحب الجدول أفقياً لرؤية كل الأسعار</p>
           <div class="compare-wrap">
             <table class="compare">
               <thead>
-                <tr>
+                <tr id="compare-head">
                   <th>البند</th>
-                  <th>أساسي</th>
-                  <th>احترافي</th>
-                  <th>أعمال</th>
                 </tr>
               </thead>
               <tbody id="compare-body"></tbody>
@@ -169,7 +131,7 @@
           <article class="faq-item"><button type="button">هل يوجد تطبيق للآيفون؟ <span>+</span></button><div class="answer">النسخة الحالية لأندرويد. نسخة الآيفون قيد التجهيز، ويمكنك مراسلتنا ليصلك إشعار عند توفرها.</div></article>
           <article class="faq-item"><button type="button">هل توجد تجربة مجانية؟ <span>+</span></button><div class="answer">نعم، يمكن بدء تجربة مجانية قبل الاشتراك. عدد الأيام الظاهر في الموقع قابل للتعديل عند اعتماد العرض النهائي.</div></article>
           <article class="faq-item"><button type="button">ماذا تعني حدود الباقة؟ <span>+</span></button><div class="answer">كل باقة تحدد عدد المشتركين والأبراج والموظفين. الميزات نفسها متاحة في كل الباقات، والفرق في حجم الشبكة فقط.</div></article>
-          <article class="faq-item"><button type="button">هل الأسعار نهائية؟ <span>+</span></button><div class="answer">لا. الأسعار الحالية مؤقتة لعرض الموقع، وسيتم استبدالها بالأسعار المعتمدة قبل الإطلاق.</div></article>
+          <article class="faq-item"><button type="button">هل الأسعار نهائية؟ <span>+</span></button><div class="answer">الأسعار المعروضة مأخوذة من باقات المنصة الحالية، وقد تتحدث عند تعديل الباقات من لوحة الإدارة.</div></article>
           <article class="faq-item"><button type="button">كيف أدفع الاشتراك؟ <span>+</span></button><div class="answer">راسل فريق الطيف بالباقة والمدة المطلوبة، وبعد تأكيد الدفع يتم تفعيل الاشتراك على حساب شبكتك.</div></article>
           <article class="faq-item"><button type="button">ماذا يحدث عند انتهاء الاشتراك؟ <span>+</span></button><div class="answer">تبقى بيانات الشبكة محفوظة. بعد التجديد يعود العمل مباشرة دون إعادة إدخال المشتركين أو الأبراج.</div></article>
           <article class="faq-item"><button type="button">هل أستطيع تغيير الباقة لاحقاً؟ <span>+</span></button><div class="answer">نعم. عند نمو الشبكة يمكن طلب الترقية إلى باقة أعلى على الحساب نفسه.</div></article>
@@ -242,7 +204,7 @@
           <h2>المشاركة</h2>
           <p>لا نبيع بيانات المشتركين. قد تُعالج البيانات عبر مزودي الاستضافة اللازمين لتشغيل المنصة.</p>
           <h2>الشروط</h2>
-          <p>الطيف منصة لإدارة شبكات الإنترنت. حدود الباقة والأسعار والميزات قد تُحدَّث، والأسعار المعروضة حالياً مؤقتة. صاحب الشبكة مسؤول عن سرية بيانات الدخول وصلاحيات موظفيه. ملف APK يُوزَّع من هذا الموقع فقط.</p>
+          <p>الطيف منصة لإدارة شبكات الإنترنت. حدود الباقة والأسعار والميزات قد تُحدَّث. صاحب الشبكة مسؤول عن سرية بيانات الدخول وصلاحيات موظفيه. ملف APK يُوزَّع من هذا الموقع فقط.</p>
           <p>لأي طلب متعلق بالخصوصية راسلنا على <a class="js-email" href="mailto:m.dev2230@gmail.com">m.dev2230@gmail.com</a> أو عبر واتساب الدعم.</p>
         </details>
       </div>
@@ -251,6 +213,6 @@
     <footer class="site-footer" id="site-footer"></footer>
     <div class="mobile-cta"><button class="btn btn-primary js-download" type="button">تحميل التطبيق</button></div>
     <script src="js/config.js"></script>
-    <script src="js/site.js?v=20261226f"></script>
+    <script src="js/site.js?v=20261226k"></script>
   </body>
 </html>

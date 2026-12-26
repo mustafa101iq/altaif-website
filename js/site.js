@@ -2,6 +2,18 @@
   const cfg = window.ALTAIF;
   const page = document.body.dataset.page || 'home';
   const money = (n) => new Intl.NumberFormat('ar-IQ').format(n) + ' د.ع';
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+  const towersLabel = (count) => count === 1 ? 'برج واحد' : count === 2 ? 'برجين' : `${count} أبراج`;
+  const staffLabel = (count) => count === 1 ? 'موظف واحد' : count === 2 ? 'موظفين' : `${count} موظفين`;
+  const plansEndpoint = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+    ? 'https://api.altaif.app/api/v1/public/plans'
+    : '/api/v1/public/plans';
   const wa = `https://wa.me/${cfg.contact.whatsapp}?text=${encodeURIComponent(cfg.contact.whatsappMessage)}`;
   const downloadIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';
   const menuIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -315,50 +327,101 @@
     if (el.tagName === 'A') el.href = wa;
   });
 
-  const plansRoot = document.getElementById('plans');
-  if (plansRoot) {
-    let period = 'monthly';
-    const labels = { monthly: 'شهرياً', quarterly: 'لـ 3 أشهر', yearly: 'سنوياً' };
-    const render = () => {
-      plansRoot.innerHTML = cfg.plans.map((plan) => `
-        <article class="plan ${plan.featured ? 'is-featured' : ''}">
-          ${plan.featured ? '<span class="badge">الأكثر اختياراً</span>' : ''}
-          <h3>${plan.name}</h3>
-          <p>${plan.blurb}</p>
-          <div class="price"><strong>${money(plan[period])}</strong><span>${labels[period]}</span></div>
-          <ul>
-            <li>حتى ${plan.subscribers} مشترك</li>
-            <li>حتى ${plan.towers} ${plan.towers === 2 ? 'برجين' : 'أبراج'}</li>
-            <li>حتى ${plan.staff} موظفين</li>
-            <li>كل الميزات مشمولة</li>
-            <li>تجربة ${cfg.trialDays} يوماً</li>
-          </ul>
-          <a class="btn ${plan.featured ? 'btn-primary' : 'btn-dark'}" href="${wa}" target="_blank" rel="noopener">اطلب هذه الباقة</a>
-        </article>`).join('');
-    };
-    render();
-    document.querySelectorAll('.period-switch button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        period = btn.dataset.period;
-        document.querySelectorAll('.period-switch button').forEach((b) => b.classList.toggle('is-active', b === btn));
-        render();
-      });
-    });
-  }
+  const fallbackPlans = () => cfg.plans.map((plan) => ({
+    name: plan.name,
+    blurb: plan.blurb,
+    monthly: plan.monthly,
+    original: null,
+    discountNote: '',
+    subscribers: plan.subscribers,
+    towers: plan.towers,
+    staff: plan.staff,
+    featured: Boolean(plan.featured)
+  }));
 
-  const compare = document.getElementById('compare-body');
-  if (compare) {
+  const mapApiPlans = (plans) => plans.map((plan, index) => ({
+    name: plan.name,
+    blurb: plan.description || 'كل الميزات مشمولة ضمن حدود الباقة.',
+    monthly: plan.monthly_price,
+    original: plan.original_monthly_price,
+    discountNote: plan.discount_note || '',
+    subscribers: plan.subscriber_limit,
+    towers: plan.tower_limit,
+    staff: plan.staff_limit,
+    featured: plans.length >= 3 ? index === 1 : false
+  }));
+
+  const renderPlans = (plans) => {
+    const plansRoot = document.getElementById('plans');
+    if (!plansRoot) return;
+    plansRoot.innerHTML = plans.map((plan) => `
+      <article class="plan ${plan.featured ? 'is-featured' : ''}">
+        ${plan.featured ? '<span class="badge">الأكثر اختياراً</span>' : ''}
+        <h3>${escapeHtml(plan.name)}</h3>
+        <p>${escapeHtml(plan.blurb)}</p>
+        <div class="price">
+          <strong>${money(plan.monthly)}</strong>
+          <span>شهرياً</span>
+          ${plan.original ? `<s>${money(plan.original)}</s>` : ''}
+        </div>
+        ${plan.discountNote ? `<p class="plan-discount">${escapeHtml(plan.discountNote)}</p>` : ''}
+        <ul>
+          <li>حتى ${plan.subscribers} مشترك</li>
+          <li>حتى ${towersLabel(plan.towers)}</li>
+          <li>حتى ${staffLabel(plan.staff)}</li>
+          <li>كل الميزات مشمولة</li>
+          <li>تجربة ${cfg.trialDays} يوماً</li>
+        </ul>
+        <a class="btn ${plan.featured ? 'btn-primary' : 'btn-dark'}" href="${wa}" target="_blank" rel="noopener">اطلب هذه الباقة</a>
+      </article>`).join('');
+  };
+
+  const renderCompare = (plans) => {
+    const compare = document.getElementById('compare-body');
+    const compareHead = document.getElementById('compare-head');
+    if (!compare || !compareHead) return;
+    compareHead.innerHTML = `<th>البند</th>${plans.map((plan) => `<th>${escapeHtml(plan.name)}</th>`).join('')}`;
     const rows = [
-      ['المشتركون', ...cfg.plans.map((p) => p.subscribers)],
-      ['الأبراج', ...cfg.plans.map((p) => p.towers)],
-      ['الموظفون', ...cfg.plans.map((p) => p.staff)],
-      ['السعر الشهري', ...cfg.plans.map((p) => money(p.monthly))],
-      ['السعر السنوي', ...cfg.plans.map((p) => money(p.yearly))],
-      ['كل الميزات', '✓', '✓', '✓'],
-      ['التجربة المجانية', `${cfg.trialDays} يوماً`, `${cfg.trialDays} يوماً`, `${cfg.trialDays} يوماً`]
+      ['المشتركون', ...plans.map((plan) => plan.subscribers)],
+      ['الأبراج', ...plans.map((plan) => plan.towers)],
+      ['الموظفون', ...plans.map((plan) => plan.staff)],
+      ['السعر الشهري', ...plans.map((plan) => money(plan.monthly))],
+      ['كل الميزات', ...plans.map(() => '✓')],
+      ['التجربة المجانية', ...plans.map(() => `${cfg.trialDays} يوماً`)]
     ];
     compare.innerHTML = rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('');
-  }
+  };
+
+  const applyTrialDays = (days) => {
+    if (!Number.isInteger(days) || days < 1) return;
+    cfg.trialDays = days;
+    document.querySelectorAll('.js-trial').forEach((el) => {
+      el.textContent = String(days);
+    });
+  };
+
+  const loadPlans = async () => {
+    try {
+      const response = await fetch(plansEndpoint, { headers: { Accept: 'application/json' } });
+      const payload = await response.json();
+      const catalog = payload?.data;
+      if (!response.ok || !payload?.success || !Array.isArray(catalog?.plans) || catalog.plans.length === 0) {
+        throw new Error('plans_unavailable');
+      }
+      applyTrialDays(catalog.trial_days);
+      const plans = mapApiPlans(catalog.plans);
+      renderPlans(plans);
+      renderCompare(plans);
+    } catch {
+      const plans = fallbackPlans();
+      renderPlans(plans);
+      renderCompare(plans);
+      const note = document.getElementById('pricing-note');
+      if (note) note.textContent = 'تعذر تحديث الأسعار من المنصة الآن. المعروض نسخة احتياطية إلى حين عودة الاتصال.';
+    }
+  };
+
+  loadPlans();
 
   const setFaqIcon = (item) => {
     const icon = item.querySelector('button span');
@@ -416,7 +479,7 @@
       const box = el.getBoundingClientRect();
       return box.top < window.innerHeight - 72 && box.bottom > window.innerHeight * 0.42;
     };
-    const browsingShots = coversLower(document.querySelector('.preview-shot'));
+    const browsingShots = [...document.querySelectorAll('.feature-story-shot')].some((shot) => coversLower(shot));
     const showMobileCta = window.innerWidth <= 680 && !blockingCta && !browsingShots && window.scrollY > Math.max(180, (hero?.offsetHeight || 320) - 120);
     mobileCta?.classList.toggle('is-on', showMobileCta);
     document.body.classList.toggle('has-mobile-cta', showMobileCta);
@@ -432,7 +495,7 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
 
-  const revealItems = document.querySelectorAll('.trust, .cta-band, .step, .plan, .preview-shell, .faq-item, .contact-card');
+  const revealItems = document.querySelectorAll('.trust, .cta-band, .step, .plan, .faq-item, .contact-card');
   revealItems.forEach((el) => el.classList.add('reveal'));
   if (reduceMotion) {
     revealItems.forEach((el) => el.classList.add('is-in'));
@@ -556,77 +619,28 @@
     });
   }
 
-  const previewTabs = document.getElementById('preview-tabs');
-  if (previewTabs) {
-    let previewIndex = 0;
-    let previewTimer;
-    const progress = document.getElementById('preview-progress');
-    previewTabs.innerHTML = screens.map((screen, i) => `<button type="button" role="tab" data-index="${i}">${screen.icon}<span>${screen.tab}</span></button>`).join('');
-    const restartProgress = () => {
-      if (!progress || reduceMotion) return;
-      progress.classList.remove('is-run');
-      void progress.offsetWidth;
-      progress.classList.add('is-run');
-    };
-    const paintPreview = (index) => {
-      previewIndex = index;
-      const screen = screens[index];
-      document.getElementById('preview-kicker').textContent = screen.kicker;
-      document.getElementById('preview-title').textContent = screen.title;
-      document.getElementById('preview-text').textContent = screen.text;
-      document.getElementById('preview-points').innerHTML = screen.points.map((point) => `<li>${point}</li>`).join('');
-      document.getElementById('preview-count').textContent = `${index + 1} / ${screens.length}`;
-      const image = document.getElementById('preview-image');
-      image.classList.remove('is-ready');
-      image.src = screen.src;
-      image.alt = screen.title;
-      requestAnimationFrame(() => image.classList.add('is-ready'));
-      previewTabs.querySelectorAll('button').forEach((btn, i) => btn.classList.toggle('is-active', i === index));
-      const activeTab = previewTabs.querySelector('.is-active');
-      if (activeTab) {
-        const trackBox = previewTabs.getBoundingClientRect();
-        const tabBox = activeTab.getBoundingClientRect();
-        const delta = tabBox.left + tabBox.width / 2 - (trackBox.left + trackBox.width / 2);
-        previewTabs.scrollBy({ left: delta, behavior: reduceMotion ? 'auto' : 'smooth' });
-      }
-      restartProgress();
-    };
-    const stopPreview = () => window.clearInterval(previewTimer);
-    const startPreview = () => {
-      if (reduceMotion) return;
-      stopPreview();
-      previewTimer = window.setInterval(() => paintPreview((previewIndex + 1) % screens.length), 3800);
-    };
-    previewTabs.querySelectorAll('button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        paintPreview(Number(btn.dataset.index));
-        startPreview();
-      });
+  const featureList = document.getElementById('feature-list');
+  if (featureList) {
+    featureList.innerHTML = screens.map((screen, index) => `
+      <article class="feature-story${index % 2 ? ' is-flip' : ''}">
+        <div class="feature-story-copy">
+          <div class="feature-story-meta">
+            <span class="feature-index">${String(index + 1).padStart(2, '0')}</span>
+            <span class="feature-chip">${screen.icon}<b>${screen.tab}</b></span>
+          </div>
+          <h3>${screen.title}</h3>
+          <p>${screen.text}</p>
+          <ul>${screen.points.map((point) => `<li>${point}</li>`).join('')}</ul>
+        </div>
+        <button class="feature-story-shot" type="button" data-shot="${screen.src}" data-alt="${screen.title}" aria-label="تكبير شاشة ${screen.tab}">
+          <img src="${screen.src}" alt="${screen.title}" ${index === 0 ? '' : 'loading="lazy"'} />
+          <span class="shot-hint">اضغط للتكبير</span>
+        </button>
+      </article>
+    `).join('');
+    featureList.querySelectorAll('.feature-story-shot').forEach((shot) => {
+      shot.addEventListener('click', () => openLightbox(shot.dataset.shot, shot.dataset.alt));
     });
-    document.querySelectorAll('.preview-step').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        paintPreview((previewIndex + Number(btn.dataset.dir) + screens.length) % screens.length);
-        startPreview();
-      });
-    });
-    previewTabs.addEventListener('pointerdown', stopPreview);
-    previewTabs.addEventListener('pointerup', startPreview);
-    previewTabs.addEventListener('pointercancel', startPreview);
-    document.getElementById('preview-shot')?.addEventListener('click', () => {
-      const image = document.getElementById('preview-image');
-      openLightbox(image.getAttribute('src'), image.alt);
-    });
-    const previewShell = document.querySelector('.preview-shell');
-    previewShell?.addEventListener('mouseenter', stopPreview);
-    previewShell?.addEventListener('mouseleave', startPreview);
-    const previewObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) startPreview();
-        else stopPreview();
-      });
-    }, { threshold: 0.35 });
-    previewObserver.observe(document.getElementById('features'));
-    paintPreview(0);
   }
 
   const legal = document.querySelector('.legal-block details');
